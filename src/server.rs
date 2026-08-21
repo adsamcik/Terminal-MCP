@@ -11,10 +11,11 @@ use rmcp::{
     schemars,
     service::RequestContext,
     tool, tool_handler, tool_router,
-    transport::io::stdio,
+    transport::async_rw::AsyncRwTransport,
 };
 use serde::Deserialize;
 
+use crate::compatibility::ProbeTolerantTransport;
 use crate::session::{Session, SessionManager};
 use crate::tools::automation;
 use crate::tools::{introspection, observation};
@@ -845,7 +846,9 @@ pub async fn run() -> Result<()> {
         }
     }
 
-    let service = server.serve(stdio()).await.inspect_err(|e| {
+    let transport = AsyncRwTransport::new_server(tokio::io::stdin(), tokio::io::stdout());
+    let transport = ProbeTolerantTransport::new(transport);
+    let service = server.serve(transport).await.inspect_err(|e| {
         tracing::error!("MCP serve error: {:?}", e);
     })?;
 

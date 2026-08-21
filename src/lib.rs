@@ -1,4 +1,5 @@
 pub mod ansi;
+mod compatibility;
 pub mod error_detection;
 pub mod keys;
 pub mod logging;

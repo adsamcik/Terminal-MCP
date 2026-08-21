@@ -1,6 +1,7 @@
 use anyhow::Result;
 
 mod ansi;
+mod compatibility;
 mod error_detection;
 mod keys;
 mod logging;
